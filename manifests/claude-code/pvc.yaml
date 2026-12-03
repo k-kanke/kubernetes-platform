@@ -3,10 +3,12 @@ kind: PersistentVolumeClaim
 metadata:
   name: claude-code-home
   namespace: claude-code
+  annotations:
+    # Argo CD が prune / 削除しない(消えるとログイン状態も消えるため)
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
 spec:
   accessModes: ["ReadWriteOnce"]
-  # このリポジトリには NFS の StorageClass 定義が無いため local-path を使う(manifests/storage/local-path)。
-  # NFS のクラスができたら差し替える(ログイン状態が Pod の移動後も残る)。
+  # PoC では NFS を使わず local-path のままにする(manifests/storage/local-path)。
   storageClassName: local-path
   resources:
     requests:
