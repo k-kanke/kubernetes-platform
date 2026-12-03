@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: claude-code-entrypoint
+  namespace: claude-code
+data:
+  entrypoint.sh: |
+    #!/bin/bash
+    set -euo pipefail
+    export PATH="$HOME/.local/bin:$PATH"
+
+    # 公式ネイティブインストーラ。$HOME は PVC なので一度入れれば残り、自動更新も効く
+    if ! command -v claude >/dev/null 2>&1; then
+      echo "[entrypoint] installing Claude Code..."
+      curl -fsSL https://claude.ai/install.sh | bash
+    fi
+
+    mkdir -p "$WORKDIR"
+    cd "$WORKDIR"
+
+    if [ -f "$HOME/.rc-ready" ]; then
+      echo "[entrypoint] starting Remote Control server in $WORKDIR"
+      exec claude remote-control --name "$RC_NAME" --spawn "$RC_SPAWN"
+    else
+      echo "[entrypoint] setup mode."
+      echo "  kubectl -n claude-code exec -it deploy/claude-code -- bash"
+      echo "  で claude auth login と初回の claude remote-control（trust/有効化に y）を済ませ、"
+      echo "  touch ~/.rc-ready してから Pod を再起動してください。"
+      exec sleep infinity
+    fi

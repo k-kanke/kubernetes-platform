@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: claude-code-home
+  namespace: claude-code
+spec:
+  accessModes: ["ReadWriteOnce"]
+  # このリポジトリには NFS の StorageClass 定義が無いため local-path を使う(manifests/storage/local-path)。
+  # NFS のクラスができたら差し替える(ログイン状態が Pod の移動後も残る)。
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 20Gi

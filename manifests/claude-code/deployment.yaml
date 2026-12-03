@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: claude-code
+  namespace: claude-code
+  labels:
+    app: claude-code
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate            # RWO の PVC を掴んだまま 2 つ立たないように
+  selector:
+    matchLabels:
+      app: claude-code
+  template:
+    metadata:
+      labels:
+        app: claude-code
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        fsGroup: 1000
+      containers:
+        - name: claude-code
+          image: node:24-bookworm           # git / curl / ssh 入り。node ユーザー(uid 1000)の HOME=/home/node
+          command: ["/bin/bash", "/opt/entrypoint/entrypoint.sh"]
+          tty: true
+          stdin: true
+          env:
+            - name: HOME
+              value: /home/node
+            - name: WORKDIR
+              value: /home/node/work
+            - name: RC_NAME
+              value: homelab-k8s
+            - name: RC_SPAWN
+              value: same-dir
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          volumeMounts:
+            - name: home
+              mountPath: /home/node
+            - name: entrypoint
+              mountPath: /opt/entrypoint
+      volumes:
+        - name: home
+          persistentVolumeClaim:
+            claimName: claude-code-home
+        - name: entrypoint
+          configMap:
+            name: claude-code-entrypoint
+            defaultMode: 0555
