@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: claude-code-home
+  namespace: claude-code
+  annotations:
+    # Argo CD が prune / 削除しない(消えるとログイン状態も消えるため)
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes: ["ReadWriteOnce"]
+  # PoC では NFS を使わず local-path のままにする(manifests/storage/local-path)。
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 20Gi
