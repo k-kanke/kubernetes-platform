@@ -26,5 +26,6 @@ data:
       echo "  kubectl -n claude-code exec -it deploy/claude-code -- bash"
       echo "  で claude auth login と初回の claude remote-control（trust/有効化に y）を済ませ、"
       echo "  touch ~/.rc-ready してから Pod を再起動してください。"
-      exec sleep infinity
+      # Pod 停止時(SIGTERM)にすぐ終わる。PID 1 の sleep は SIGTERM を無視するため 30 秒待たされる
+      trap 'exit 0' TERM; sleep infinity & wait
     fi

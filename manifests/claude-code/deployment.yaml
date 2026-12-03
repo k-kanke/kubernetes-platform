@@ -17,6 +17,7 @@ spec:
       labels:
         app: claude-code
     spec:
+      hostname: claude-code             # Remote Control のデバイス名を Pod 名ではなく固定にする
       automountServiceAccountToken: false
       securityContext:
         runAsUser: 1000
